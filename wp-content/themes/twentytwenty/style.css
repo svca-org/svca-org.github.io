@@ -3573,6 +3573,17 @@ figure.wp-block-table.is-style-stripes {
 	line-height: 1.5;
 }
 
+/* Homepage news excerpts are divs, so they miss the article paragraph sizing. */
+.home .bdpp-post-list-wrap .bdpp-post-title {
+	font-size: clamp(1.8rem, 2vw, 2rem);
+	line-height: 1.4;
+}
+
+.home .bdpp-post-list-wrap .bdpp-post-desc {
+	font-size: 1.6rem;
+	line-height: 1.6;
+}
+
 .entry-content > * {
 	margin-left: auto;
 	margin-right: auto;
