@@ -1,0 +1,3 @@
+# GitHub Pages supplies site.github.build_revision at build time.
+repository: svca-org/svca-org.github.io
+timezone: America/Los_Angeles
