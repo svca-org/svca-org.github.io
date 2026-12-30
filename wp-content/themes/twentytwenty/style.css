@@ -4617,6 +4617,29 @@ a.to-the-top > * {
 	margin: 1.2rem 0 0;
 }
 
+#site-footer .site-attribution,
+#site-footer .build-info {
+	flex-basis: 100%;
+	margin: 0.8rem 0 0;
+	line-height: 1.6;
+}
+
+#site-footer .build-info a {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+#site-footer .build-info code {
+	background: transparent;
+	color: inherit;
+	padding: 0;
+}
+
+#site-footer .build-info time {
+	display: inline-block;
+}
+
 .to-the-top-long {
 	display: none;
 }
