@@ -1,22 +1,54 @@
 name: Link check
-on: {push: {}, pull_request: {}, workflow_dispatch: {}, schedule: [{cron: '17 8 * * 1'}]}
-permissions: {contents: read}
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 8 * * 1'
+
+permissions:
+  contents: read
+
 jobs:
-  links:
+  internal:
+    name: Local pages, assets and fragments
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Validate local targets
+        shell: bash
+        run: python3 .github/check_local.py | tee local-links.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: local-links
+          path: local-links.txt
+
+  external:
+    name: External URLs
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
-      - name: Find empty and placeholder hrefs
-        run: python3 -c 'import pathlib,re; p=re.compile(r"href\s*=\s*(?P<q>"+chr(34)+"|"+chr(39)+r")\s*#?\s*(?P=q)",re.I); [print(f,s.count(chr(10),0,m.start())+1,m.group(),sep=chr(58)) for f in pathlib.Path(".").rglob("*.html") for s in [f.read_text(encoding="utf-8",errors="replace")] for m in p.finditer(s)]' > empty-links.txt
-      - name: Check links with lychee
+      - name: Check external links
         id: lychee
         uses: lycheeverse/lychee-action@v2.9.0
-        with: {args: "--root-dir . --no-progress --max-concurrency 8 './**/*.html'", fail: false, jobSummary: true, output: link-report.md}
-      - name: Save reports
+        with:
+          args: --root-dir . --no-progress --max-concurrency 8 --max-retries 2 --exclude '^file:' './**/*.html'
+          fail: false
+          jobSummary: false
+          output: link-report.md
+      - name: Group findings and flag missing destinations
+        shell: bash
+        env:
+          LYCHEE_STATUS: ${{ steps.lychee.outputs.exit_code }}
+        run: python3 .github/external_report.py "$LYCHEE_STATUS" | tee external-links.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
         if: always()
-        uses: actions/upload-artifact@v4
-        with: {name: link-reports, path: "empty-links.txt\nlink-report.md", if-no-files-found: warn}
-      - name: Flag findings
-        if: always()
-        run: test ! -s empty-links.txt && test '${{ steps.lychee.outputs.exit_code }}' = 0
+        with:
+          name: link-reports
+          path: |
+            link-report.md
+            external-links.md
+          if-no-files-found: error
