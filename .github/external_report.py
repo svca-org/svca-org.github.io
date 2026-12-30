@@ -12,13 +12,17 @@ groups = defaultdict(list)
 for status, url in re.findall(r"^\* \[([^]]+)\] <(https?://[^>]+)>", report, re.M):
     failures[url].add(status)
 
+access = {"401", "403"}
+transient = {"408", "429", "500", "502", "503", "504", "ERROR", "TIMEOUT"}
 for url, codes in sorted(failures.items()):
     if codes & {"404", "410"}:
         category = "Missing"
-    elif codes <= {"401", "403"}:
+    elif codes <= access:
         category = "Access denied"
-    elif codes <= {"408", "429", "500", "502", "503", "504", "ERROR", "TIMEOUT"}:
+    elif codes <= transient:
         category = "Network, server or rate limit"
+    elif codes <= (access | transient):
+        category = "Access denied and intermittent failures"
     else:
         category = "Other errors"
     groups[category].append(f"- {', '.join(sorted(codes))} <{url}>")
