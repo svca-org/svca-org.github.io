@@ -5,6 +5,22 @@ layout: null
 <html class="no-js" lang="en-US">
 
 	<head><meta charset="UTF-8">
+<script>
+  // Only old WordPress bookmarks need the post ID lookup.
+  const bookmark = new URL(window.location.href);
+  const postId = bookmark.searchParams.get("p");
+  if (/^[0-9]+$/.test(postId)) {
+    fetch("/wordpress-posts.json")
+      .then(response => response.json())
+      .then(posts => {
+        if (!posts[postId]) return;
+        bookmark.pathname = posts[postId];
+        bookmark.searchParams.delete("p");
+        window.location.replace(bookmark.href);
+      })
+      .catch(() => console.warn("Unable to load archived post links."));
+  }
+</script>
 
 		
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -68,7 +84,6 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 
 <meta name="generator" content="WordPress 7.2">
 <link rel="canonical" href="/">
-<link rel="shortlink" href="/">
 <script>
 document.documentElement.className = document.documentElement.className.replace( 'no-js', 'js' );
 //# sourceURL=twentytwenty_no_js_class
